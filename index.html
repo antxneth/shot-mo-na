@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SHOT MO NA!</title>
+  <link href="https://fonts.googleapis.com/css2?family=Londrina+Solid&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+</head>
+
+<body>
+  <!-- Intro Screen -->
+  <div id="intro" class="intro">
+    <div class="intro-content">
+      <h2>Welcome to SHOT MO NA!</h2>
+      <p>Use your camera to take a fun, vintage-style photo!</p>
+      <ul>
+        <li>Click "Flip" to switch between front/back camera</li>
+        <li>Click "Shot" to snap a photo</li>
+        <li>You can review and edit before downloading your final photo strip.</li>
+      </ul>
+      <button id="start-button">Let's Start!</button>
+    </div>
+  </div>
+
+  <!-- Flash -->
+  <div id="flash" class="flash"></div>
+  <audio id="shutter-sound" src="assets/shutter.mp3" preload="auto"></audio>
+
+  <!-- Help Button -->
+  <img id="help-button" src="assets/help-icon.svg" alt="Help Icon" class="help-icon" />
+
+    <!-- Help Modal -->
+    <div id="helpModal" class="modal hidden">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2>Help & Info</h2>
+        <p>Welcome to <strong>SHOT MO NA!</strong> — your mobile-friendly, vintage-inspired photobooth app.</p>
+        <ul>
+        <li>Tap <strong>Shot</strong> to take a photo.</li>
+        <li>Use <strong>Flip</strong> to switch front/back cameras.</li>
+        <li><strong>Review</strong> and <strong>edit</strong> before downloading your photo strip</li>
+        <li>Frames, stickers, and timestamp are coming soon!</li>
+        </ul>
+        <p>If your camera isn’t working, make sure you’ve given browser permission.</p>
+        <p>If you're having scale issue, try turning on desktop mode.</p>
+    </div>
+    </div>
+
+   <main class="photobooth" id="photobooth" style="display:none;">
+    <h1>SHOT MO NA!</h1>
+
+      <video id="video" autoplay playsinline></video>
+      <a id="download-link" style="display: none;"></a>
+
+      <div class="filmstrip-hint-wrapper">
+        <div id="filmstrip" class="filmstrip"></div>
+        <div id="retake-hint" class="hint-bubble">Tap the camera icon on the photo you want to retake</div>
+      </div>
+
+      <div class="controls">
+        <div class="flip-wrapper">
+        <img id="flip-button" src="assets/flip-icon.svg" alt="Flip Camera" class="icon-button" />
+        <div id="flip-hint" class="hint-bubble">Tap to switch</div>
+        </div>
+
+        <!-- Filter -->
+        <label for="filter">Filter:</label>
+        <select id="filter">
+            <!-- No Filter -->
+            <optgroup label="🔓 Basic">
+            <option value="none">None</option>
+            </optgroup>
+            <!-- Film Inspired -->
+            <optgroup label="🎞️ Film Stock">
+            <option value="brightness(110%) contrast(120%) saturate(110%)">Kodak Portra 400</option>
+            <option value="contrast(110%) saturate(105%) hue-rotate(5deg)">Fuji Superia 200</option>
+            <option value="brightness(100%) contrast(140%) saturate(90%)">Ilford HP5 (B&W)</option>
+            <option value="sepia(70%) brightness(95%) contrast(110%)">Agfa Vista</option>
+            <option value="contrast(120%) hue-rotate(10deg) saturate(120%)">Kodachrome</option>
+            </optgroup>
+            <!-- Moody Filters -->
+            <optgroup label="✨ Mood Filters">
+            <option value="brightness(125%) blur(2px) saturate(120%)">Soft Focus</option>
+            <option value="contrast(110%) brightness(115%) blur(1px)">Hazy Light</option>
+            <option value="grayscale(60%) contrast(125%) brightness(90%)">Muted Blues</option>
+            <option value="contrast(160%) brightness(90%) saturate(80%)">Cinematic Drama</option>
+            </optgroup>
+            <!-- Bold Filters -->
+            <optgroup label="🎨 Bold & Pop">
+            <option value="saturate(220%) contrast(160%) brightness(110%)">Vivid Pop</option>
+            <option value="hue-rotate(45deg) saturate(200%) contrast(130%)">Technicolor</option>
+            </optgroup>
+            <!-- Classic Styles -->
+            <optgroup label="🕰️ Vintage Styles">
+            <option value="grayscale(100%) contrast(120%) brightness(105%)">Classic B&W</option>
+            <option value="sepia(90%) contrast(110%) brightness(95%)">Old-Timey Sepia</option>
+            <option value="sepia(70%) brightness(110%) contrast(105%) saturate(90%)">Golden Hour</option>
+            <option value="hue-rotate(320deg) saturate(140%) brightness(95%)">Neo Retro</option>
+            </optgroup>
+        </select>
+
+      <!-- Photo Count -->
+        <label for="photo-count">Number of Photos:</label>
+        <select id="photo-count">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="4" selected>4</option>
+        </select>
+      <!-- Timer -->
+        <label for="timer">Timer:</label>
+        <select id="timer">
+            <option value="0">No Timer</option>
+            <option value="3" selected>3 sec</option>
+            <option value="5">5 sec</option>
+            <option value="10">10 sec</option>
+        </select>
+    </div>
+
+    <canvas id="canvas" hidden></canvas>
+
+    <div id="main-buttons">
+      <button id="capture-button">Shot</button>
+      <button id="stop-button" style="display: none;">Cancel</button>
+    </div>
+
+    <div id="post-capture-buttons" style="display: none;">
+      <button id="retake-all-button">Retake All</button>
+      <button id="proceed-button">Proceed to Edit</button>
+      <div class="hint-bubble post-capture-hint">
+        You'll be able to download, print, or share after editing!
+      </div>
+    </div>
+  </main>
+
+  <section id="editing-page" style="display: none;">
+  <button id="back-to-booth">Back</button>
+  <h2>Edit Your Photo Strip</h2>
+
+  <div id="strip-editor">
+    <div id="strip-export-wrapper">
+    <div id="strip-preview"></div>
+    </div>
+
+    <div id="edit-controls">
+      <label>Background:
+        <input type="color" id="background-picker" value="#ffffff" />
+      </label>
+
+      <button id="rotate-button">Rotate</button>
+      <button id="crop-button">Crop</button>
+      <select id="filter-editor">
+        <option value="">No Filter</option>
+        <option value="grayscale(1)">Grayscale</option>
+        <option value="sepia(1)">Sepia</option>
+        <option value="contrast(150%)">High Contrast</option>
+      </select>
+      <select id="layout-dropdown">
+        <option value="vertical">Vertical Strip</option>
+        <option value="horizontal">Horizontal Strip</option>
+      </select>
+    </div>
+
+    <div id="export-buttons">
+      <button id="download-button">Download</button>
+      <button id="share-button">Share</button>
+      <button id="print-button">Print</button>
+    </div>
+  </div>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>
